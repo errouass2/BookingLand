@@ -11,8 +11,6 @@
 </head>
 <body class="font-sans text-gray-900 antialiased bg-gray-100">
 
-    {{-- ❌ Logo Laravel supprimé --}}
-    {{-- ✅ Centrage parfait plein écran --}}
     <div class="min-h-screen flex items-center justify-center">
         {{ $slot }}
     </div>

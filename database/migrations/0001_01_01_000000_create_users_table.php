@@ -18,6 +18,7 @@ return new class extends Migration
         $table->string('password');
         $table->enum('role', ['student', 'owner'])->default('student');
         $table->string('phone')->nullable();
+         $table->rememberToken();
         $table->timestamps();
     });
 

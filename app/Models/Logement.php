@@ -3,16 +3,41 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-// app/Models/Logement.php
+
 class Logement extends Model
 {
     protected $fillable = [
-        'user_id', 'category_id', 'titre',
-        'description', 'adresse', 'ville',
-        'prix', 'disponible',
-        'capacite_personnes','user_phone'
-    ];
+    'user_id',
+    'category_id',
+    'ville_id',
+    'titre',
+    'description',
+    'adresse',
+    'prix',
+    'latitude',
+    'longitude',
+    'distance_universite',
+    'genre_autorise',
+    'chambre_privee',
+    'capacite_personnes',
+    'disponible',
+    'user_phone',
+    'water_electricity_included',
+    'wifi',           // ← Ajoutez
+    'cuisine',        // ← Ajoutez
+];
 
+protected $casts = [
+    'chambre_privee' => 'boolean',
+    'disponible' => 'boolean',
+    'water_electricity_included' => 'boolean',
+    'wifi' => 'boolean',       // ← Ajoutez
+    'cuisine' => 'boolean',    // ← Ajoutez
+];
+ public function messages()
+    {
+        return $this->hasMany(Message::class);
+    }
     // Le propriétaire du logement
     public function owner()
     {
@@ -25,10 +50,22 @@ class Logement extends Model
         return $this->belongsTo(Category::class);
     }
 
+    // La ville
+    public function ville()
+    {
+        return $this->belongsTo(Ville::class);
+    }
+
     // Les photos du logement
     public function photos()
     {
         return $this->hasMany(Photo::class);
+    }
+
+    // La première photo (pour la card)
+    public function firstPhoto()
+    {
+        return $this->hasOne(Photo::class);
     }
 
     // Les avis des étudiants
@@ -37,9 +74,5 @@ class Logement extends Model
         return $this->hasMany(Review::class);
     }
 
-    // La première photo (pour la card)
-    public function firstPhoto()
-    {
-        return $this->hasOne(Photo::class);
-    }
+   
 }

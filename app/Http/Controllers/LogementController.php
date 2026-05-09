@@ -4,135 +4,152 @@ namespace App\Http\Controllers;
 
 use App\Models\Logement;
 use App\Models\Category;
-use App\Models\Review;
+use App\Models\Ville;
+use App\Models\Photo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class LogementController extends Controller
 {
-    // Liste tous les logements + filtres recherche
-  public function index(Request $request)
-{
-    $query = Logement::with(['photos', 'category', 'reviews'])
-        ->when($request->search, fn($q) => $q->where('titre', 'like', "%{$request->search}%")
-            ->orWhere('ville', 'like', "%{$request->search}%"))
-        ->when($request->category, fn($q) => $q->where('category_id', $request->category))
-        ->when($request->prix_max, fn($q) => $q->where('prix', '<=', $request->prix_max))
-        ->when($request->disponible, fn($q) => $q->where('disponible', true))
-        ->latest();
-
-    return view('logements.index', [
-        'logements'  => $query->paginate(12),
-        'categories' => Category::all(),
-    ]);
-}
-
-    // Détail d'un logement
-    public function show(Logement $logement)
-    {
-        $logement->load(['photos', 'category', 'owner', 'reviews.student']);
-        
-        return view('logements.show', compact('logement'));
-    }
-
-    // Formulaire créer (owner)
     public function create()
     {
         $categories = Category::all();
-        return view('logements.create', compact('categories'));
+        $villes = Ville::all();
+
+        return view('logements.create', compact('categories', 'villes'));
     }
 
-    // Sauvegarder logement + photos
     public function store(Request $request)
     {
-        $request->validate([
-            'titre'       => 'required|max:255',
-            'description' => 'required',
-            'adresse'     => 'required',
-            'ville'       => 'required',
-            'prix'        => 'required|numeric|min:0',
-            'category_id' => 'required|exists:categories,id',
-            'photos'      => 'required',
-            'photos.*'    => 'image|mimes:jpg,jpeg,png|max:2048',
-        ]);
-
-        $logement = Logement::create([
-            'user_id'     => auth()->id(),
-            'category_id' => $request->category_id,
-            'titre'       => $request->titre,
-            'description' => $request->description,
-            'adresse'     => $request->adresse,
-            'ville'       => $request->ville,
-            'prix'        => $request->prix,
-            'disponible'  => true,
-        ]);
-
-        foreach ($request->file('photos') as $file) {
-            $path = $file->store('logements', 'public');
-            $logement->photos()->create(['path' => $path]);
-        }
-
-        return redirect()->route('logements.show', $logement)
-                         ->with('success', 'Logement ajouté avec succès !');
-    }
-
-    // Formulaire modifier
-    public function edit(Logement $logement)
-    {
-        abort_if(auth()->id() !== $logement->user_id, 403);
-        $categories = Category::all();
-        return view('logements.edit', compact('logement', 'categories'));
-    }
-
-    // Sauvegarder modification
-    public function update(Request $request, Logement $logement)
-    {
-        abort_if(auth()->id() !== $logement->user_id, 403);
-
-        // Validez les données
         $validated = $request->validate([
-            'titre'                => 'required|string|max:255',
-            'description'          => 'required|string',
-            'adresse'              => 'required|string|max:255',
-            'ville'                => 'required|string|max:255',
-            'prix'                 => 'required|numeric|min:0',
-            'capacite_personnes'   => 'required|integer|min:1|max:10',
-            'category_id'          => 'required|exists:categories,id',
-            'disponible'           => 'required|in:0,1',
-            'photos.*'             => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'titre'                      => 'required|string|max:255',
+            'description'                => 'required|string|min:10',
+            'adresse'                    => 'required|string|max:255',
+            'ville_id'                   => 'required|exists:villes,id',
+            'category_id'                => 'required|exists:categories,id',
+            'prix'                       => 'required|numeric|min:0',
+            'capacite_personnes'         => 'required|integer|min:1',
+            'distance_universite'        => 'nullable|numeric|min:0',
+            'genre_autorise'             => 'required|in:filles,garcons,mixte',
+            'chambre_privee'             => 'boolean',
+            'water_electricity_included' => 'boolean',
+            'wifi'                       => 'boolean',
+            'cuisine'                    => 'boolean',
+            'disponible'                 => 'boolean',
+            'user_phone'                 => 'nullable|string|max:20',
+            'latitude'                   => 'nullable|numeric',
+            'longitude'                  => 'nullable|numeric',
+            'photos.*'                   => 'image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        // Convertissez disponible en booléen
-        $validated['disponible'] = (bool)(int)$request->input('disponible');
+        $validated['user_id'] = auth()->id();
 
-        // Mettez à jour le logement
-        $logement->update($validated);
+        $logement = Logement::create($validated);
 
-        // Gérez les photos
         if ($request->hasFile('photos')) {
             foreach ($request->file('photos') as $photo) {
                 $path = $photo->store('logements', 'public');
-                $logement->photos()->create(['path' => $path]);
+                Photo::create([
+                    'logement_id' => $logement->id,
+                    'path'        => $path,
+                ]);
             }
         }
 
-        return redirect()->route('logements.show', $logement)
-                        ->with('success', 'Logement modifié avec succès !');
+        return redirect()->route('logements.show', $logement->id)
+            ->with('success', 'Logement créé avec succès !');
     }
 
-    // Supprimer logement
+    public function show(Logement $logement)
+    {
+        $logement->load(['photos', 'category', 'reviews', 'ville', 'owner']);
+        return view('logements.show', compact('logement'));
+    }
+
+    public function edit(Logement $logement)
+    {
+        if ($logement->user_id !== auth()->id()) {
+            abort(403, 'Vous n\'avez pas la permission de modifier ce logement.');
+        }
+
+        $categories = Category::all();
+        $villes = Ville::all();
+
+        return view('logements.edit', compact('logement', 'categories', 'villes'));
+    }
+
+    public function update(Request $request, Logement $logement)
+    {
+        if ($logement->user_id !== auth()->id()) {
+            abort(403, 'Vous n\'avez pas la permission de modifier ce logement.');
+        }
+
+        $validated = $request->validate([
+            'titre'                      => 'required|string|max:255',
+            'description'                => 'required|string|min:10',
+            'adresse'                    => 'required|string|max:255',
+            'ville_id'                   => 'required|exists:villes,id',
+            'category_id'                => 'required|exists:categories,id',
+            'prix'                       => 'required|numeric|min:0',
+            'capacite_personnes'         => 'required|integer|min:1',
+            'distance_universite'        => 'nullable|numeric|min:0',
+            'genre_autorise'             => 'required|in:filles,garcons,mixte',
+            'chambre_privee'             => 'boolean',
+            'water_electricity_included' => 'boolean',
+            'wifi'                       => 'boolean',
+            'cuisine'                    => 'boolean',
+            'disponible'                 => 'boolean',
+            'user_phone'                 => 'nullable|string|max:20',
+            'latitude'                   => 'nullable|numeric',
+            'longitude'                  => 'nullable|numeric',
+            'photos.*'                   => 'image|mimes:jpeg,png,jpg,gif|max:2048',
+            'delete_photos.*'            => 'nullable|integer|exists:photos,id',
+        ]);
+
+        $logement->update($validated);
+
+        // Supprimer les photos cochées
+        if ($request->filled('delete_photos')) {
+            foreach ($request->input('delete_photos') as $photoId) {
+                $photo = Photo::where('id', $photoId)
+                              ->where('logement_id', $logement->id)
+                              ->first();
+                if ($photo) {
+                    Storage::disk('public')->delete($photo->path);
+                    $photo->delete();
+                }
+            }
+        }
+
+        // Ajouter les nouvelles photos
+        if ($request->hasFile('photos')) {
+            foreach ($request->file('photos') as $photo) {
+                $path = $photo->store('logements', 'public');
+                Photo::create([
+                    'logement_id' => $logement->id,
+                    'path'        => $path,
+                ]);
+            }
+        }
+
+        return redirect()->route('logements.show', $logement->id)
+            ->with('success', 'Logement modifié avec succès !');
+    }
+
     public function destroy(Logement $logement)
     {
-        abort_if(auth()->id() !== $logement->user_id, 403);
+        if ($logement->user_id !== auth()->id()) {
+            abort(403, 'Vous n\'avez pas la permission de supprimer ce logement.');
+        }
 
-        // Supprimer les photos du storage
         foreach ($logement->photos as $photo) {
             Storage::disk('public')->delete($photo->path);
         }
 
+        $logement->photos()->delete();
         $logement->delete();
 
-        return redirect()->route('dashboard')
-                         ->with('success', 'Logement supprimé !');
+        return redirect()->route('logements.index')
+            ->with('success', 'Logement supprimé avec succès !');
     }
 }

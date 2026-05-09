@@ -71,7 +71,7 @@ class ReviewController extends Controller
 
     /**
      * Supprimer un avis
-     */
+    **/
     public function destroy(Review $review)
     {
         abort_unless(Auth::id() === $review->user_id, 403);

@@ -1,233 +1,187 @@
 <x-app-layout>
-    <div class="min-h-screen bg-gray-50">
-
-        {{-- Hero / Search Bar --}}
-        <div class="bg-white border-b border-gray-200 shadow-sm">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <h1 class="text-2xl font-extrabold text-gray-900">
-                            Logements disponibles
-                        </h1>
-                        <p class="text-sm text-gray-500 mt-1">
-                            {{ $logements->total() }} annonce{{ $logements->total() > 1 ? 's' : '' }} trouvée{{ $logements->total() > 1 ? 's' : '' }}
-                        </p>
-                    </div>
-                    @auth
-                        @if(auth()->user()->isOwner())
-                            <a href="{{ route('logements.create') }}"
-                               class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition shadow-sm shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                                </svg>
-                                Publier une annonce
-                            </a>
-                        @endif
-                    @endauth
-                </div>
-
-                {{-- Filtres --}}
-                <form method="GET" action="{{ route('logements.index') }}" class="mt-6">
-                    <div class="flex flex-wrap gap-3">
-
-                        {{-- Recherche texte --}}
-                        <div class="relative flex-1 min-w-[200px]">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                                </svg>
-                            </div>
-                            <input type="text" name="search"
-                                   value="{{ request('search') }}"
-                                   placeholder="Ville, titre..."
-                                   class="w-full bg-gray-50 border border-gray-300 rounded-xl py-2.5 pl-9 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition">
-                        </div>
-
-                        {{-- Catégorie --}}
-                        <select name="category"
-                                class="bg-gray-50 border border-gray-300 rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition">
-                            <option value="">Tous les types</option>
-                            @foreach($categories as $cat)
-                                <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>
-                                    {{ $cat->nom }}
-                                </option>
-                            @endforeach
-                        </select>
-
-                        {{-- Prix max --}}
-                        <div class="relative">
-                            <input type="number" name="prix_max"
-                                   value="{{ request('prix_max') }}"
-                                   placeholder="Prix max (MAD)"
-                                   min="0"
-                                   class="bg-gray-50 border border-gray-300 rounded-xl py-2.5 pl-4 pr-4 text-sm w-40 focus:outline-none focus:ring-2 focus:ring-green-500 transition">
-                        </div>
-
-                        {{-- Disponible uniquement --}}
-                        <label class="flex items-center gap-2 bg-gray-50 border border-gray-300 rounded-xl px-4 py-2.5 cursor-pointer hover:bg-gray-100 transition">
-                            <input type="checkbox" name="disponible" value="1"
-                                   {{ request('disponible') ? 'checked' : '' }}
-                                   class="accent-green-600 w-4 h-4">
-                            <span class="text-sm text-gray-700">Disponible</span>
-                        </label>
-
-                        {{-- Bouton Filtrer --}}
-                        <button type="submit"
-                                class="bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
-                            Filtrer
-                        </button>
-
-                        {{-- Reset --}}
-                        @if(request()->hasAny(['search', 'category', 'prix_max', 'disponible']))
-                            <a href="{{ route('logements.index') }}"
-                               class="flex items-center gap-1 text-sm text-gray-500 hover:text-red-500 px-3 py-2.5 rounded-xl hover:bg-red-50 transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                                </svg>
-                                Réinitialiser
-                            </a>
-                        @endif
-
-                    </div>
-                </form>
-            </div>
+    <div class="container mx-auto px-4 py-6">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-1">{{ __('messages.logements_title') }}</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('messages.logements_subtitle') }}</p>
         </div>
 
-        {{-- Grille de logements --}}
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 mb-6 border border-gray-100 dark:border-gray-700">
+            <h2 class="text-base font-bold text-gray-900 dark:text-white mb-4">{{ __('messages.filter_title') }}</h2>
 
-            @if($logements->isEmpty())
-                <div class="flex flex-col items-center justify-center py-24 text-center">
-                    <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                        <svg class="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                  d="M3 9.75L12 3l9 6.75V21H3V9.75z"/>
-                        </svg>
+            <form method="GET" action="{{ route('logements.index') }}" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_ville') }}</label>
+                        <select name="ville" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            <option value="">{{ __('messages.all_villes') }}</option>
+                            @foreach ($villes as $ville)
+                                <option value="{{ $ville->id }}" {{ request('ville') == $ville->id ? 'selected' : '' }}>{{ $ville->nom }}</option>
+                            @endforeach
+                        </select>
                     </div>
-                    <h3 class="text-lg font-semibold text-gray-700">Aucun logement trouvé</h3>
-                    <p class="text-gray-400 text-sm mt-1">Essayez de modifier vos filtres de recherche.</p>
-                    <a href="{{ route('logements.index') }}"
-                       class="mt-4 text-green-600 hover:underline text-sm font-medium">
-                        Voir tous les logements
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_categorie') }}</label>
+                        <select name="category" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            <option value="">{{ __('messages.all_types') }}</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>{{ $category->nom }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.prix_min') }}</label>
+                        <input type="number" name="prix_min" placeholder="0" value="{{ request('prix_min') }}" min="0"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.prix_max_label') }}</label>
+                        <input type="number" name="prix_max" placeholder="∞" value="{{ request('prix_max') }}" min="0"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.distance_label') }}</label>
+                        <input type="number" name="distance" placeholder="max" value="{{ request('distance') }}" step="0.5" min="0"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_pour') }}</label>
+                        <select name="genre" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            <option value="">{{ __('messages.all') }}</option>
+                            <option value="filles"  {{ request('genre') == 'filles'  ? 'selected' : '' }}>{{ __('messages.genre_filles') }}</option>
+                            <option value="garcons" {{ request('genre') == 'garcons' ? 'selected' : '' }}>{{ __('messages.genre_garcons') }}</option>
+                            <option value="mixte"   {{ request('genre') == 'mixte'   ? 'selected' : '' }}>{{ __('messages.genre_mixte') }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 rounded-lg">
+                    <h3 class="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-2">{{ __('messages.equipements') }}</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="water_electricity" value="1" {{ request('water_electricity') ? 'checked' : '' }}
+                                class="w-4 h-4 text-green-600 rounded border-gray-300 dark:border-gray-500 dark:bg-gray-600">
+                            <span class="text-xs text-gray-700 dark:text-gray-300">{{ __('messages.field_eau_elec') }}</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="wifi" value="1" {{ request('wifi') ? 'checked' : '' }}
+                                class="w-4 h-4 text-green-600 rounded border-gray-300 dark:border-gray-500 dark:bg-gray-600">
+                            <span class="text-xs text-gray-700 dark:text-gray-300">WiFi</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="cuisine" value="1" {{ request('cuisine') ? 'checked' : '' }}
+                                class="w-4 h-4 text-green-600 rounded border-gray-300 dark:border-gray-500 dark:bg-gray-600">
+                            <span class="text-xs text-gray-700 dark:text-gray-300">{{ __('messages.field_cuisine') }}</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="chambre_privee" value="1" {{ request('chambre_privee') ? 'checked' : '' }}
+                                class="w-4 h-4 text-green-600 rounded border-gray-300 dark:border-gray-500 dark:bg-gray-600">
+                            <span class="text-xs text-gray-700 dark:text-gray-300">{{ __('messages.field_chambre_privee') }}</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 bg-green-600 text-white px-4 py-2 text-sm rounded-lg hover:bg-green-700 transition font-semibold shadow-sm">
+                        {{ __('messages.btn_filter') }}
+                    </button>
+                    <a href="{{ route('logements.index') }}" class="flex-1 bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-200 px-4 py-2 text-sm rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 transition font-semibold text-center">
+                        {{ __('messages.btn_reset') }}
                     </a>
                 </div>
-            @else
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    @foreach($logements as $logement)
-                        <a href="{{ route('logements.show', $logement) }}"
-                           class="group bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-100 overflow-hidden transition-all duration-200 hover:-translate-y-1 flex flex-col">
+            </form>
+        </div>
 
-                            {{-- Photo --}}
-                            <div class="relative h-48 overflow-hidden bg-gray-100">
-                                @if($logement->photos->first())
-                                    <img src="{{ asset('storage/'.$logement->photos->first()->path) }}"
-                                         alt="{{ $logement->titre }}"
-                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                @else
-                                    <div class="w-full h-full flex items-center justify-center text-gray-300">
-                                        <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                        </svg>
-                                    </div>
-                                @endif
+        <div>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-gray-900 dark:text-white">
+                    @php $total = $logements->total(); @endphp
+                    {{ $total }} {{ $total > 1 ? __('messages.founds') : __('messages.found') }}
+                    {{ $total > 1 ? __('messages.founds_suffix') : __('messages.found_suffix') }}
+                </h3>
+            </div>
 
-                                {{-- Badge disponibilité --}}
-                                <div class="absolute top-3 left-3">
-                                    @if($logement->disponible)
-                                        <span class="bg-green-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow">
-                                            Disponible
-                                        </span>
-                                    @else
-                                        <span class="bg-gray-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow">
-                                            Indisponible
-                                        </span>
-                                    @endif
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                @forelse ($logements as $logement)
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow">
+                        <div class="relative h-44 bg-gray-200 dark:bg-gray-700 overflow-hidden">
+                            <img src="{{ asset('storage/' . $logement->photos->first()->path) }}"
+                                alt="{{ $logement->titre }}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                            @if ($logement->category)
+                                <span class="absolute top-2 right-2 bg-green-600 text-white text-xs font-semibold px-2 py-0.5 rounded-full">
+                                    {{ $logement->category->nom }}
+                                </span>
+                            @endif
+                        </div>
+                        <div class="p-4">
+                            <h3 class="text-sm font-bold text-gray-900 dark:text-white mb-1 line-clamp-2">{{ $logement->titre }}</h3>
+                            <p class="text-gray-500 dark:text-gray-400 text-xs mb-2">{{ $logement->adresse }}</p>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs text-gray-600 dark:text-gray-400 font-medium">{{ $logement->ville->nom ?? 'N/A' }}</span>
+                                <span class="text-lg font-bold text-green-600">{{ number_format($logement->prix, 0) }} DH</span>
+                            </div>
+                            <div class="space-y-1 mb-3 pb-3 border-b border-gray-100 dark:border-gray-700">
+                                <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+                                    <span class="font-semibold">{{ __('messages.capacity') }}:</span>
+                                    <span>{{ $logement->capacite_personnes }} {{ __('messages.pers') }}</span>
                                 </div>
-
-                                {{-- Badge catégorie --}}
-                                @if($logement->category)
-                                    <div class="absolute top-3 right-3">
-                                        <span class="bg-white/90 backdrop-blur text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-full shadow">
-                                            {{ $logement->category->nom }}
-                                        </span>
-                                    </div>
-                                @endif
-
-                                {{-- Nombre de photos --}}
-                                @if($logement->photos->count() > 1)
-                                    <div class="absolute bottom-3 right-3 bg-black/50 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1">
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                        </svg>
-                                        {{ $logement->photos->count() }}
+                                @if ($logement->distance_universite)
+                                    <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+                                        <span class="font-semibold">{{ __('messages.university') }}:</span>
+                                        <span>{{ $logement->distance_universite }} km</span>
                                     </div>
                                 @endif
                             </div>
-
-                            {{-- Contenu --}}
-                            <div class="p-4 flex flex-col flex-1 gap-2">
-
-                                {{-- Titre --}}
-                                <h3 class="font-bold text-gray-900 text-sm leading-snug group-hover:text-green-600 transition line-clamp-2">
-                                    {{ $logement->titre }}
-                                </h3>
-
-                                {{-- Localisation --}}
-                                <p class="text-xs text-gray-400 flex items-center gap-1">
-                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                    </svg>
-                                    {{ $logement->ville }}
-                                </p>
-
-                                {{-- Infos --}}
-                                <div class="flex items-center gap-3 text-xs text-gray-500 mt-1">
-                                    <span class="flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        </svg>
-                                        {{ $logement->capacite_personnes }} pers.
-                                    </span>
-
-                                    {{-- Note moyenne --}}
-                                    @if($logement->reviews->count() > 0)
-                                        <span class="flex items-center gap-1">
-                                            <svg class="w-3.5 h-3.5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                                            </svg>
-                                            {{ number_format($logement->reviews->avg('note'), 1) }}
-                                            <span class="text-gray-400">({{ $logement->reviews->count() }})</span>
-                                        </span>
-                                    @endif
-                                </div>
-
-                                {{-- Prix --}}
-                                <div class="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between">
-                                    <p class="text-green-600 font-extrabold text-base">
-                                        {{ number_format($logement->prix, 0, ',', ' ') }}
-                                        <span class="text-xs text-gray-400 font-normal">MAD/mois</span>
-                                    </p>
-                                    <span class="text-xs text-gray-400">{{ $logement->created_at->diffForHumans() }}</span>
-                                </div>
-
+                            <div class="flex flex-wrap gap-1 mb-3">
+                                @if ($logement->water_electricity_included)
+                                    <span class="bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs font-medium px-2 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-700">{{ __('messages.field_eau_elec') }}</span>
+                                @endif
+                                @if ($logement->wifi)
+                                    <span class="bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-medium px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-700">WiFi</span>
+                                @endif
+                                @if ($logement->cuisine)
+                                    <span class="bg-orange-50 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 text-xs font-medium px-2 py-0.5 rounded-full border border-orange-200 dark:border-orange-700">{{ __('messages.field_cuisine') }}</span>
+                                @endif
+                                @if ($logement->chambre_privee)
+                                    <span class="bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 text-xs font-medium px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-700">{{ __('messages.field_chambre_privee') }}</span>
+                                @endif
+                                @if ($logement->genre_autorise != 'mixte')
+                                    <span class="bg-pink-50 dark:bg-pink-900/40 text-pink-700 dark:text-pink-300 text-xs font-medium px-2 py-0.5 rounded-full border border-pink-200 dark:border-pink-700">{{ ucfirst($logement->genre_autorise) }}</span>
+                                @endif
+                                @if ($logement->disponible)
+                                    <span class="bg-green-50 dark:bg-green-900/40 text-green-700 dark:text-green-300 text-xs font-medium px-2 py-0.5 rounded-full border border-green-200 dark:border-green-700">{{ __('messages.disponible') }}</span>
+                                @endif
                             </div>
-                        </a>
-                    @endforeach
-                </div>
-
-                {{-- Pagination --}}
-                @if($logements->hasPages())
-                    <div class="mt-10 flex justify-center">
-                        {{ $logements->withQueryString()->links() }}
+                            @if ($logement->reviews->count() > 0)
+                                @php $avgNote = round($logement->reviews->avg('note')); @endphp
+                                <div class="flex items-center gap-1 mb-3 text-xs">
+                                    @for ($i = 1; $i <= 5; $i++)
+                                        <span class="{{ $i <= $avgNote ? 'text-yellow-400' : 'text-gray-300 dark:text-gray-600' }}">★</span>
+                                    @endfor
+                                    <span class="text-gray-500 dark:text-gray-400 ml-1">({{ $logement->reviews->count() }})</span>
+                                </div>
+                            @endif
+                            <a href="{{ route('logements.show', $logement->id) }}"
+                                class="w-full block text-center bg-green-600 text-white px-3 py-2 text-sm rounded-lg hover:bg-green-700 transition font-semibold">
+                                {{ __('messages.see_details') }}
+                            </a>
+                        </div>
                     </div>
-                @endif
-            @endif
+                @empty
+                    <div class="col-span-3 text-center py-12">
+                        <p class="text-gray-500 dark:text-gray-400 mb-3">{{ __('messages.no_criteria') }}</p>
+                        <a href="{{ route('logements.index') }}" class="text-green-600 hover:text-green-700 font-semibold text-sm">
+                            {{ __('messages.reset_filters') }}
+                        </a>
+                    </div>
+                @endforelse
+            </div>
 
+            @if ($logements->hasPages())
+                <div class="mt-8">{{ $logements->links() }}</div>
+            @endif
         </div>
     </div>
 </x-app-layout>

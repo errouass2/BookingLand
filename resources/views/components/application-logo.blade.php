@@ -1,5 +1,6 @@
-<div class="shrink-0 flex items-center">
-                    <a href="{{ route('home') }}">
-                        <img src="{{ asset('image/logo.png') }}" alt="Logo" class="h-10 w-auto">
-                    </a>
-                </div>
+
+ <a href="{{ route('home') }}" class="flex items-center gap-2 mr-10 shrink-0">
+                <span class="text-[20px] font-semibold tracking-tight text-gray-900 dark:text-green-900">
+                    BookingLand
+                </span>
+            </a>

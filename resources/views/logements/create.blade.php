@@ -1,134 +1,162 @@
 <x-app-layout>
-    <div class="min-h-screen bg-gray-50 py-12">
-        <div class="max-w-3xl mx-auto px-4">
-            <div class="bg-white rounded-2xl shadow p-8">
-                <h1 class="text-2xl font-bold text-gray-800 mb-6">Ajouter un logement</h1>
+    <div class="container mx-auto px-4 py-6 max-w-2xl">
+        <div class="mb-5">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-1">{{ __('messages.add_logement_title') }}</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('messages.add_logement_subtitle') }}</p>
+        </div>
 
-                <form action="{{ route('logements.store') }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-6">
-                    @csrf
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6">
+            <form action="{{ route('logements.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                @csrf
 
-                    {{-- Titre --}}
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_titre') }}</label>
+                    <input type="text" name="titre" placeholder="{{ __('messages.placeholder_titre') }}"
+                        value="{{ old('titre') }}"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent @error('titre') border-red-500 @enderror">
+                    @error('titre') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_description') }}</label>
+                    <textarea name="description" rows="3" placeholder="{{ __('messages.placeholder_desc') }}"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent @error('description') border-red-500 @enderror">{{ old('description') }}</textarea>
+                    @error('description') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_adresse') }}</label>
+                    <input type="text" name="adresse" placeholder="{{ __('messages.placeholder_adresse') }}"
+                        value="{{ old('adresse') }}"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent @error('adresse') border-red-500 @enderror">
+                    @error('adresse') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Titre</label>
-                        <input type="text" name="titre" value="{{ old('titre') }}" required
-                               class="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-green-500">
-                        @error('titre') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    {{-- Description --}}
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                        <textarea name="description" rows="4" required
-                                  class="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-green-500 resize-none">{{ old('description') }}</textarea>
-                        @error('description') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    {{-- Ville + Adresse --}}
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Ville</label>
-                            <input type="text" name="ville" value="{{ old('ville') }}" required
-                                   class="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-green-500">
-                            @error('ville') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Adresse</label>
-                            <input type="text" name="adresse" value="{{ old('adresse') }}" required
-                                   class="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-green-500">
-                            @error('adresse') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
-
-                    {{-- Prix + Capacité --}}
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Prix (MAD/mois)</label>
-                            <input type="number" name="prix" value="{{ old('prix') }}" min="0" required
-                                   class="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-green-500">
-                            @error('prix') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Capacité (personnes)</label>
-                            <select name="capacite_personnes"
-                                    class="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-green-500">
-                                @foreach([1,2,3,4,5] as $n)
-                                    <option value="{{ $n }}" {{ old('capacite_personnes') == $n ? 'selected' : '' }}>
-                                        {{ $n }} personne{{ $n > 1 ? 's' : '' }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-
-                    {{-- Catégorie --}}
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Type de logement</label>
-                        <select name="category_id" required
-                                class="w-full bg-gray-50 border border-gray-300 rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-green-500">
-                            <option value="">Sélectionner...</option>
-                            @foreach($categories as $cat)
-                                <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>
-                                    {{ $cat->nom }}
-                                </option>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_ville') }}</label>
+                        <select name="ville_id" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent @error('ville_id') border-red-500 @enderror">
+                            <option value="">{{ __('messages.select') }}</option>
+                            @foreach ($villes as $ville)
+                                <option value="{{ $ville->id }}" {{ old('ville_id') == $ville->id ? 'selected' : '' }}>{{ $ville->nom }}</option>
                             @endforeach
                         </select>
-                        @error('category_id') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                        @error('ville_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
-
-                    </div>
-
-                    {{-- Photos --}}
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Photos</label>
-                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-green-400 transition">
-                            <input type="file" name="photos[]" multiple accept="image/*" required
-                                   class="hidden" id="photos-input"
-                                   onchange="previewPhotos(event)">
-                            <label for="photos-input" class="cursor-pointer">
-                                <svg class="w-10 h-10 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                </svg>
-                                <p class="text-gray-500 text-sm">Cliquez pour ajouter des photos</p>
-                                <p class="text-gray-400 text-xs mt-1">JPG, PNG — max 2MB par photo</p>
-                            </label>
-                        </div>
-
-                        {{-- Preview --}}
-                        <div id="photos-preview" class="grid grid-cols-3 gap-3 mt-4"></div>
-
-                        @error('photos') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
-                        @error('photos.*') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_categorie') }}</label>
+                        <select name="category_id" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent @error('category_id') border-red-500 @enderror">
+                            <option value="">{{ __('messages.select') }}</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>{{ $category->nom }}</option>
+                            @endforeach
+                        </select>
+                        @error('category_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
+                </div>
 
-                    {{-- Submit --}}
-                    <div class="flex gap-4 pt-2">
-                        <a href="{{ route('logements.index') }}"
-                           class="px-6 py-3 rounded-xl border border-gray-300 text-gray-600 hover:bg-gray-50 transition font-medium">
-                            Annuler
-                        </a>
-                        <button type="submit"
-                                class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition">
-                            Publier le logement
-                        </button>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_prix') }}</label>
+                        <input type="number" name="prix" placeholder="0" value="{{ old('prix') }}" min="0" step="0.01"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent @error('prix') border-red-500 @enderror">
+                        @error('prix') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_capacite') }}</label>
+                        <input type="number" name="capacite_personnes" placeholder="1" value="{{ old('capacite_personnes') }}" min="1"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent @error('capacite_personnes') border-red-500 @enderror">
+                        @error('capacite_personnes') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_distance') }}</label>
+                        <input type="number" name="distance_universite" placeholder="0" value="{{ old('distance_universite') }}" step="0.1"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_pour') }}</label>
+                        <select name="genre_autorise" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent @error('genre_autorise') border-red-500 @enderror">
+                            <option value="">{{ __('messages.select') }}</option>
+                            <option value="filles"  {{ old('genre_autorise') == 'filles'  ? 'selected' : '' }}>{{ __('messages.genre_filles') }}</option>
+                            <option value="garcons" {{ old('genre_autorise') == 'garcons' ? 'selected' : '' }}>{{ __('messages.genre_garcons') }}</option>
+                            <option value="mixte"   {{ old('genre_autorise') == 'mixte'   ? 'selected' : '' }}>{{ __('messages.genre_mixte') }}</option>
+                        </select>
+                        @error('genre_autorise') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                </div>
 
-                </form>
-            </div>
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                    <h3 class="text-sm font-bold text-gray-800 dark:text-gray-200 mb-3">{{ __('messages.field_equipements') }}</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="water_electricity_included" value="1" {{ old('water_electricity_included') ? 'checked' : '' }}
+                                class="w-4 h-4 text-green-600 rounded border-gray-300 dark:border-gray-500 dark:bg-gray-600">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">{{ __('messages.field_eau_elec') }}</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="wifi" value="1" {{ old('wifi') ? 'checked' : '' }}
+                                class="w-4 h-4 text-green-600 rounded border-gray-300 dark:border-gray-500 dark:bg-gray-600">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">WiFi</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="cuisine" value="1" {{ old('cuisine') ? 'checked' : '' }}
+                                class="w-4 h-4 text-green-600 rounded border-gray-300 dark:border-gray-500 dark:bg-gray-600">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">{{ __('messages.field_cuisine') }}</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="chambre_privee" value="1" {{ old('chambre_privee') ? 'checked' : '' }}
+                                class="w-4 h-4 text-green-600 rounded border-gray-300 dark:border-gray-500 dark:bg-gray-600">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">{{ __('messages.field_chambre_privee') }}</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="disponible" value="1" {{ old('disponible', true) ? 'checked' : '' }}
+                                class="w-4 h-4 text-green-600 rounded border-gray-300 dark:border-gray-500 dark:bg-gray-600">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">{{ __('messages.disponible') }}</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_telephone') }}</label>
+                    <input type="tel" name="user_phone" placeholder="{{ __('messages.placeholder_phone') }}" value="{{ old('user_phone') }}"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{{ __('messages.field_photos') }}</label>
+                    <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center cursor-pointer hover:border-green-500 dark:hover:border-green-400 transition"
+                        onclick="document.getElementById('photos').click()">
+                        <input type="file" id="photos" name="photos[]" multiple accept="image/*" class="hidden"
+                            onchange="previewPhotos(event)">
+                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('messages.placeholder_photos') }} <span class="text-xs">{{ __('messages.photos_max') }}</span></p>
+                    </div>
+                    <div id="photoPreview" class="grid grid-cols-4 gap-2 mt-3"></div>
+                    @error('photos.*') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="flex-1 bg-green-600 text-white px-4 py-2.5 text-sm rounded-lg hover:bg-green-700 transition font-semibold">
+                        {{ __('messages.btn_create') }}
+                    </button>
+                    <a href="{{ route('logements.index') }}" class="flex-1 bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-200 px-4 py-2.5 text-sm rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 transition font-semibold text-center">
+                        {{ __('messages.btn_cancel') }}
+                    </a>
+                </div>
+            </form>
         </div>
     </div>
 
     <script>
         function previewPhotos(event) {
-            const preview = document.getElementById('photos-preview');
+            const preview = document.getElementById('photoPreview');
             preview.innerHTML = '';
-            const files = event.target.files;
-            Array.from(files).forEach(file => {
+            Array.from(event.target.files).forEach(file => {
                 const reader = new FileReader();
-                reader.onload = e => {
-                    const div = document.createElement('div');
-                    div.className = 'relative';
-                    div.innerHTML = `<img src="${e.target.result}" class="w-full h-28 object-cover rounded-xl">`;
-                    preview.appendChild(div);
+                reader.onload = (e) => {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.classList.add('h-20', 'w-full', 'object-cover', 'rounded-lg', 'border', 'border-gray-200', 'dark:border-gray-600');
+                    preview.appendChild(img);
                 };
                 reader.readAsDataURL(file);
             });
