@@ -259,6 +259,7 @@
             <!-- Sidebar -->
             <div class="w-full lg:w-72 flex-shrink-0 space-y-4 lg:sticky lg:top-6">
 
+                {{-- ====== BLOC PROPRIÉTAIRE (avec bouton Signaler) ====== --}}
                 @if ($logement->owner)
                 <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-4">
                     <p class="text-xs font-bold text-gray-800 dark:text-gray-200 border-l-4 border-green-500 pl-3 mb-3">{{ __('messages.owner_label') }}</p>
@@ -288,6 +289,84 @@
                                     class="w-full block text-center border border-green-200 dark:border-green-500 text-gray-600 dark:text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-green-500 dark:hover:bg-white/20 transition">
                                     {{ __('messages.contact') }}
                                 </a>
+
+                                {{-- ====== BOUTON SIGNALER ====== --}}
+                                <div x-data="{ open: false }" class="pt-1">
+                                    <button @click="open = true"
+                                            class="w-full flex items-center justify-center gap-2 text-xs text-gray-400 hover:text-red-500 border border-gray-200 dark:border-gray-600 hover:border-red-300 rounded-lg px-4 py-2 transition">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                  d="M3 3l1.664 1.664M21 21l-1.5-1.5m-5.485-1.242L12 17.25 4.5 21V8.742m.164-4.078a2.15 2.15 0 011.743-1.342 48.507 48.507 0 0111.186 0c1.1.128 1.907 1.077 1.907 2.185V19.5M4.664 4.664L19.5 19.5"/>
+                                        </svg>
+                                        @if($logement->owner->isReportedBy(Auth::id()))
+                                            ✅ Déjà signalé
+                                        @else
+                                            Signaler ce compte
+                                        @endif
+                                    </button>
+
+                                    {{-- Modal signalement --}}
+                                    <div x-show="open" x-cloak
+                                         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+                                        <div @click.outside="open = false"
+                                             class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md p-6">
+
+                                            <div class="flex items-center justify-between mb-4">
+                                                <h3 class="text-base font-bold text-gray-800 dark:text-white">🚩 Signaler ce compte</h3>
+                                                <button @click="open = false" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
+
+                                            @if($logement->owner->isReportedBy(Auth::id()))
+                                                <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
+                                                    ✅ Vous avez déjà signalé ce compte.
+                                                </p>
+                                            @else
+                                                <form method="POST" action="{{ route('users.report', $logement->owner) }}">
+                                                    @csrf
+                                                    <div class="mb-4">
+                                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">
+                                                            Raison <span class="text-red-400">*</span>
+                                                        </label>
+                                                        <select name="reason" required
+                                                                class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-red-300">
+                                                            <option value="">-- Choisir une raison --</option>
+                                                            <option value="fake_profile">Faux profil</option>
+                                                            <option value="inappropriate_content">Contenu inapproprié</option>
+                                                            <option value="spam">Spam</option>
+                                                            <option value="harassment">Harcèlement</option>
+                                                            <option value="fraud">Arnaque / Fraude</option>
+                                                            <option value="other">Autre</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="mb-5">
+                                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">
+                                                            Description <span class="text-gray-400 font-normal">(optionnel)</span>
+                                                        </label>
+                                                        <textarea name="description" rows="3" maxlength="500"
+                                                                  placeholder="Décrivez le problème..."
+                                                                  class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-red-300 resize-none"></textarea>
+                                                    </div>
+                                                    <div class="flex gap-3">
+                                                        <button type="button" @click="open = false"
+                                                                class="flex-1 py-2.5 rounded-full border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                                                            Annuler
+                                                        </button>
+                                                        <button type="submit"
+                                                                class="flex-1 py-2.5 rounded-full bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition">
+                                                            Envoyer 🚩
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                                {{-- ====== FIN BOUTON SIGNALER ====== --}}
+
                             @else
                                 <a href="{{ route('logements.edit', $logement->id) }}"
                                     class="w-full block text-center border border-green-200 dark:border-green-500 text-gray-600 dark:text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-green-500 dark:hover:bg-white/20 transition">
@@ -303,6 +382,7 @@
                     </div>
                 </div>
                 @endif
+                {{-- ====== FIN BLOC PROPRIÉTAIRE ====== --}}
 
                 @auth
                     @if (auth()->id() !== $logement->user_id)

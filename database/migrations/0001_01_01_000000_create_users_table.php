@@ -11,16 +11,23 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
-        $table->id();
-        $table->string('name');
-        $table->string('email')->unique();
-        $table->string('password');
-        $table->enum('role', ['student', 'owner'])->default('student');
-        $table->string('phone')->nullable();
-         $table->rememberToken();
-        $table->timestamps();
-    });
+       Schema::create('users', function (Blueprint $table) {
+    $table->id();
+    $table->string('name');
+    $table->string('email')->unique();
+    $table->string('password');
+    $table->enum('role', ['student', 'owner', 'admin'])->default('student');
+    $table->string('phone')->nullable();
+    $table->boolean('is_active')->default(true);
+    $table->boolean('is_verified')->default(false);
+    $table->string('document_path')->nullable();
+    $table->string('cin_recto')->nullable();   // ← nouveau
+    $table->string('cin_verso')->nullable();   // ← nouveau
+    $table->string('google_id')->nullable()->unique();
+    $table->text('google_avatar')->nullable();
+    $table->rememberToken();
+    $table->timestamps();
+});
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();

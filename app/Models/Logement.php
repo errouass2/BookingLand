@@ -23,8 +23,9 @@ class Logement extends Model
     'disponible',
     'user_phone',
     'water_electricity_included',
-    'wifi',           // ← Ajoutez
-    'cuisine',        // ← Ajoutez
+    'wifi',          
+    'cuisine',  
+    'status', 'is_featured', 'rejection_reason'      
 ];
 
 protected $casts = [
@@ -33,7 +34,10 @@ protected $casts = [
     'water_electricity_included' => 'boolean',
     'wifi' => 'boolean',       // ← Ajoutez
     'cuisine' => 'boolean',    // ← Ajoutez
+     'is_featured'    => 'boolean',
 ];
+ public function reports(){ return $this->morphMany(Report::class, 'reportable'); }
+
  public function messages()
     {
         return $this->hasMany(Message::class);

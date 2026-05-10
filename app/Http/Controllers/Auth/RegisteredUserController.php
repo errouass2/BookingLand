@@ -30,27 +30,36 @@ class RegisteredUserController extends Controller
      * @throws ValidationException
      */
     public function store(Request $request): RedirectResponse
-    {
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-        ]);
+{
+    $request->validate([
+        'name'                  => ['required', 'string', 'max:255'],
+        'email'                 => ['required', 'string', 'email', 'max:255', 'unique:users'],
+        'password'              => ['required', 'confirmed', Rules\Password::defaults()],
+        'phone'                 => ['nullable', 'string', 'max:20'],
+        'role'                  => ['required', 'in:student,owner'],
+        'cin_recto'             => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+        'cin_verso'             => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+        'document'              => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+    ]);
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
+    $cinRectoPath  = $request->file('cin_recto')->store('cin', 'public');
+    $cinVersoPath  = $request->file('cin_verso')->store('cin', 'public');
+    $documentPath  = $request->file('document')?->store('documents', 'public');
 
-        event(new Registered($user));
+    $user = User::create([
+        'name'          => $request->name,
+        'email'         => $request->email,
+        'password'      => Hash::make($request->password),
+        'role'          => $request->role,
+        'phone'         => $request->phone,
+        'cin_recto'     => $cinRectoPath,
+        'cin_verso'     => $cinVersoPath,
+        'document_path' => $documentPath,
+    ]);
 
-        Auth::login($user);
-   try {
-    Mail::to($user->email)->send(new WelcomeUserMail($user));
-} catch (\Exception $e) {
-    \Log::error('Welcome mail failed: ' . $e->getMessage());
+    event(new Registered($user));
+    Auth::login($user);
+
+    return redirect(RouteServiceProvider::HOME);
 }
-        return redirect(route('home'));
-    }
 }

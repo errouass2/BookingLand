@@ -64,6 +64,82 @@
             <i class="bi bi-house-door-fill"></i>
             <span>{{ Str::limit($logement->titre, 22) }}</span>
         </a>
+
+        {{-- ====== BOUTON SIGNALER (chat header) ====== --}}
+        @auth
+            @if(auth()->id() !== $other->id)
+            <div x-data="{ open: false }" style="position:relative">
+                <button @click="open = true"
+                        title="Signaler ce compte"
+                        style="width:36px;height:36px;border-radius:50%;border:1px solid #e5e7eb;background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0"
+                        onmouseover="this.style.borderColor='#ef4444';this.style.color='#ef4444'"
+                        onmouseout="this.style.borderColor='#e5e7eb';this.style.color='#9ca3af'">
+                    <svg style="width:16px;height:16px;color:inherit" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M3 3l1.664 1.664M21 21l-1.5-1.5m-5.485-1.242L12 17.25 4.5 21V8.742m.164-4.078a2.15 2.15 0 011.743-1.342 48.507 48.507 0 0111.186 0c1.1.128 1.907 1.077 1.907 2.185V19.5M4.664 4.664L19.5 19.5"/>
+                    </svg>
+                </button>
+
+                {{-- Modal --}}
+                <div x-show="open" x-cloak
+                     style="position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);padding:1rem">
+                    <div @click.outside="open = false"
+                         style="background:white;border-radius:1rem;padding:1.5rem;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.2)">
+
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+                            <h3 style="font-size:1rem;font-weight:700;color:#1f2937">🚩 Signaler {{ $other->name }}</h3>
+                            <button @click="open = false"
+                                    style="background:none;border:none;cursor:pointer;color:#9ca3af;font-size:1.2rem;line-height:1">✕</button>
+                        </div>
+
+                        @if($other->isReportedBy(Auth::id()))
+                            <p style="text-align:center;color:#6b7280;padding:1rem 0;font-size:.875rem">
+                                ✅ Vous avez déjà signalé ce compte.
+                            </p>
+                        @else
+                            <form method="POST" action="{{ route('users.report', $other) }}">
+                                @csrf
+                                <div style="margin-bottom:1rem">
+                                    <label style="color:#0d0c0c;display:block;font-size:.75rem;font-weight:600;color:#374151;margin-bottom:.5rem">
+                                        Raison <span style="color:#0d0c0c">*</span>
+                                    </label>
+                                    <select name="reason" required
+                                            style="color:#0d0c0c; width:100%;padding:.6rem 1rem;border-radius:.75rem;border:1px solid #e5e7eb;background:#f9fafb;font-size:.875rem;outline:none">
+                                        <option value="">-- Choisir une raison --</option>
+                                        <option value="fake_profile">Faux profil</option>
+                                        <option value="inappropriate_content">Contenu inapproprié</option>
+                                        <option value="spam">Spam</option>
+                                        <option value="harassment">Harcèlement</option>
+                                        <option value="fraud">Arnaque / Fraude</option>
+                                        <option value="other">Autre</option>
+                                    </select>
+                                </div>
+                                <div style="margin-bottom:1.25rem">
+                                    <label style="color:#0d0c0c;display:block;font-size:.75rem;font-weight:600;color:#374151;margin-bottom:.5rem">
+                                        Description <span style="color:#9ca3af;font-weight:400">(optionnel)</span>
+                                    </label>
+                                    <textarea name="description" rows="3" maxlength="500"
+                                              placeholder="Décrivez le problème..."
+                                              style="color:#0d0c0c;width:100%;padding:.6rem 1rem;border-radius:.75rem;border:1px solid #e5e7eb;background:#f9fafb;font-size:.875rem;outline:none;resize:none"></textarea>
+                                </div>
+                                <div style="display:flex;gap:.75rem">
+                                    <button type="button" @click="open = false"
+                                            style="flex:1;padding:.65rem;border-radius:50px;border:1px solid #e5e7eb;background:white;color:#6b7280;font-size:.875rem;font-weight:500;cursor:pointer">
+                                        Annuler
+                                    </button>
+                                    <button type="submit"
+                                            style="flex:1;padding:.65rem;border-radius:50px;border:none;background:#ef4444;color:white;font-size:.875rem;font-weight:600;cursor:pointer">
+                                        Envoyer 🚩
+                                    </button>
+                                </div>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            @endif
+        @endauth
+        {{-- ====== FIN BOUTON SIGNALER ====== --}}
     </div>
 
     <div class="chat-body" id="chatBody">

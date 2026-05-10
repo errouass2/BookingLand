@@ -53,13 +53,21 @@
                 </button>
 
                 @auth
-                {{-- Messages --}}
+                {{-- Messages avec badge non-lus --}}
+                @php
+                    $unreadCount = \App\Models\Message::where('receiver_id', auth()->id())
+                                    ->where('lu', false)
+                                    ->count();
+                @endphp
                 <a href="{{ route('messages.index') }}"
                    class="relative w-[34px] h-[34px] flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white transition-all"
                    title="{{ __('messages.messages') }}">
                     <i data-lucide="message-square" class="w-4 h-4"></i>
-                    {{-- Optionnel: badge non-lus --}}
-                    {{-- <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-green-500 rounded-full ring-2 ring-white dark:ring-gray-900"></span> --}}
+                    @if ($unreadCount > 0)
+                        <span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-green-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-white dark:ring-gray-900">
+                            {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+                        </span>
+                    @endif
                 </a>
 
                 <div class="w-px h-5 bg-gray-200 dark:bg-gray-700 mx-1"></div>
@@ -137,8 +145,13 @@
                 {{ __('messages.dashboard') }}
             </a>
             <a href="{{ route('messages.index') }}"
-               class="flex items-center h-10 px-3 rounded-lg text-[14px] font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800">
+               class="flex items-center justify-between h-10 px-3 rounded-lg text-[14px] font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800">
                 {{ __('messages.messages') }}
+                @if (!empty($unreadCount) && $unreadCount > 0)
+                    <span class="min-w-[18px] h-[18px] px-1 bg-green-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                        {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+                    </span>
+                @endif
             </a>
             @endauth
         </div>
